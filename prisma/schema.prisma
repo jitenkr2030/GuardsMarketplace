@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  name          String
+  phone         String?
+  avatar        String?
+  role          String   @default("seeker") // "seeker" or "provider"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  providerProfile  ProviderProfile?
+  seekerBookings   Booking[] @relation("SeekerBookings")
+  providerBookings Booking[] @relation("ProviderBookings")
+  reviewsWritten   Review[] @relation("Reviewer")
+  sentMessages     Message[] @relation("SenderMessages")
+  receivedMessages Message[] @relation("ReceiverMessages")
+  favorites        Favorite[]
+  notifications    Notification[]
+}
+
+model ProviderProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  businessName    String?
+  category        String   // "security_guard" or "housekeeping"
+  subCategories   String   // JSON array of sub-categories
+  bio             String?
+  experience      Int      @default(0)
+  hourlyRate      Float
+  location        String
+  address         String?
+  city            String
+  state           String?
+  zipCode         String?
+  latitude        Float?
+  longitude       Float?
+  availability    String   @default("available") // "available", "busy", "offline"
+  skills          String   // JSON array of skills
+  certifications  String?  // JSON array of certifications
+  languages       String   // JSON array of languages
+  rating          Float    @default(0)
+  reviewCount     Int      @default(0)
+  completedJobs   Int      @default(0)
+  isVerified      Boolean  @default(false)
+  isFeatured      Boolean  @default(false)
+  responseTime    String?  // e.g., "1 hour"
+  portfolioImages String?  // JSON array of image URLs
+  workingHours    String?  // JSON object with schedule
+  emergencyAvailable Boolean @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services    Service[]
+  reviews     Review[]
+  favorites   Favorite[]
+}
+
+model Service {
+  id            String   @id @default(cuid())
+  providerId    String
+  title         String
+  description   String
+  category      String   // "security_guard" or "housekeeping"
+  subCategory   String?
+  basePrice     Float
+  priceUnit     String   @default("hourly") // "hourly", "daily", "monthly", "per_service"
+  duration      String?  // estimated duration
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  provider  ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  bookings  Booking[]
+}
+
+model Booking {
+  id            String   @id @default(cuid())
+  serviceId     String
+  seekerId      String
+  providerId    String
+  status        String   @default("pending") // "pending", "confirmed", "in_progress", "completed", "cancelled"
+  startDate     DateTime
+  endDate       DateTime?
+  address       String
+  city          String
+  notes         String?
+  totalAmount   Float
+  paymentStatus String   @default("pending") // "pending", "paid", "refunded"
+  rating        Float?
+  review        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  service  Service  @relation(fields: [serviceId], references: [id])
+  seeker   User     @relation("SeekerBookings", fields: [seekerId], references: [id])
+  provider User     @relation("ProviderBookings", fields: [providerId], references: [id])
+}
+
+model Review {
+  id            String   @id @default(cuid())
+  providerId    String
+  reviewerId    String
+  bookingId     String?
+  rating        Float    // 1-5
+  comment       String?
+  response      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  reviewer User           @relation("Reviewer", fields: [reviewerId], references: [id])
+}
+
+model Message {
+  id            String   @id @default(cuid())
+  senderId      String
+  receiverId    String
+  bookingId     String?
+  content       String
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  sender    User     @relation("SenderMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver  User     @relation("ReceiverMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  providerId String
+  createdAt  DateTime @default(now())
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, providerId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("info") // "info", "booking", "message", "review", "payment"
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
