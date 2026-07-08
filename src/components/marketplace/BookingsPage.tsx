@@ -144,7 +144,6 @@ export default function BookingsPage() {
 
   useEffect(() => {
     fetchBookings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const updateBookingStatus = async (bookingId: string, status: string) => {

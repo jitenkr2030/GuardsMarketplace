@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Calendar, DollarSign, Star, Users, TrendingUp, Clock, Eye, ArrowUpRight,
-  Shield, Sparkles, MessageSquare, Briefcase, CheckCircle2,
+  Shield, Sparkles, MessageSquare, Briefcase, CheckCircle2, Bell,
 } from 'lucide-react';
 
 export default function DashboardPage() {

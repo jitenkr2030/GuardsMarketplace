@@ -33,8 +33,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { BookingDialog } from '@/components/marketplace/BookingDialog';
-import { ReviewDialog } from '@/components/marketplace/ReviewDialog';
+import BookingDialog from '@/components/marketplace/BookingDialog';
+import ReviewDialog from '@/components/marketplace/ReviewDialog';
 import {
   Star,
   MapPin,
@@ -207,11 +207,12 @@ export default function ProviderProfilePage() {
     async function checkFavorite() {
       try {
         const res = await fetch(
-          `/api/favorites?userId=${user.id}&providerId=${selectedProviderId}`
+          `/api/favorites?userId=${user.id}`
         );
         if (res.ok) {
           const data = await res.json();
-          setIsFavorited(!!data.isFavorited);
+          const favList = Array.isArray(data) ? data : [];
+          setIsFavorited(favList.some((f: {providerId: string}) => f.providerId === selectedProviderId));
         }
       } catch {
         // silent
@@ -942,8 +943,11 @@ export default function ProviderProfilePage() {
         <BookingDialog
           open={bookingOpen}
           onOpenChange={setBookingOpen}
-          provider={provider}
-          preSelectedService={preSelectedService}
+          service={preSelectedService || undefined}
+          providerId={provider.id}
+          providerName={provider.businessName || provider.user.name}
+          providerRate={provider.hourlyRate}
+          priceUnit={preSelectedService?.priceUnit || 'hourly'}
         />
       )}
 
